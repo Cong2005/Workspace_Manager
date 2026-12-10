@@ -1,3 +1,5 @@
+import { createRiskController } from '../risk/controller';
+import type { RiskCommand } from '../risk/types';
 import {
   addPageToWorkspace,
   createWorkspace,
@@ -14,18 +16,23 @@ import type { GroupRuleCommand, GroupRuleResponse } from '../types/groupRule';
 import { createAutoGroupingController } from '../services/autoGroupingService';
 
 const autoGrouping = createAutoGroupingController();
+const risk = createRiskController();
 const logAutoGroupingError = (error: unknown) => console.error('Auto Grouping failed:', error);
 
 chrome.tabs.onCreated.addListener((tab) => {
   void autoGrouping.onCreated(tab).catch(logAutoGroupingError);
+  if (tab.id !== undefined) void risk.scanTab(tab.id).catch(console.error);
 });
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.url !== undefined || changeInfo.status !== undefined) {
     void autoGrouping.onUpdated(tabId).catch(logAutoGroupingError);
+    if (changeInfo.url !== undefined) void chrome.tabs.sendMessage(tabId, { scope: 'risk-clear' }).catch(() => undefined);
+    void risk.scanTab(tabId).catch(console.error);
   }
 });
 chrome.tabs.onRemoved.addListener((tabId) => {
   void autoGrouping.onRemoved(tabId).catch(logAutoGroupingError);
+  void risk.onRemoved(tabId).catch(console.error);
 });
 void autoGrouping.resumePending().catch(logAutoGroupingError);
 
@@ -88,6 +95,10 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) =>
   if (sender.id !== chrome.runtime.id || typeof message !== 'object' || message === null ||
     !('scope' in message)) return;
 
+  if (message.scope === 'risk') {
+    void risk.handle(message as RiskCommand, sender).then(sendResponse);
+    return true;
+  }
   if (message.scope === 'workspace') {
     void handleWorkspaceCommand(message as WorkspaceCommand).then(sendResponse);
     return true;

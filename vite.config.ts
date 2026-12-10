@@ -20,6 +20,7 @@ export default defineConfig({
     sidepanel: getPath('./sidepanel.html'),
     newtab: getPath('./newtab.html'),
     background: getPath('./src/background/index.ts'),
+    'risk-warning': getPath('./src/content/riskWarning.ts'),
   },
 
   build: {
@@ -29,9 +30,8 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         entryFileNames: (chunk) => {
-          if (chunk.name === 'background') {
-            return 'background.js';
-          }
+          if (chunk.name === 'background') return 'background.js';
+          if (chunk.name === 'risk-warning') return 'risk-warning.js';
 
           return 'assets/[name]-[hash].js';
         },

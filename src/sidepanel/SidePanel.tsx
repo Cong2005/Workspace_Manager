@@ -14,9 +14,10 @@ import { WorkspaceView } from './workspaces/WorkspaceView';
 import { SessionView } from './sessions/SessionView';
 import { GroupingPanel } from './grouping/GroupingPanel';
 import { DuplicatePanel } from './duplicates/DuplicatePanel';
+import { RiskPanel } from './risk/RiskPanel';
 
 function SidePanel() {
-  const [view, setView] = useState<'tabs' | 'workspaces' | 'sessions'>('tabs');
+  const [view, setView] = useState<'tabs' | 'workspaces' | 'sessions' | 'risk'>('tabs');
   const [query, setQuery] = useState('');
   const [selectedTabIds, setSelectedTabIds] = useState<Set<number>>(new Set());
   const { tabs, loading, error, busyTabId, retry, activate, close } = useOpenTabs();
@@ -58,9 +59,9 @@ function SidePanel() {
           Sessions
         </button>
 
-        <button type="button" disabled className="flex w-full items-center gap-3 rounded-lg p-3 opacity-50">
+        <button type="button" onClick={() => setView('risk')} aria-current={view === 'risk' ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-lg p-3 ${view === 'risk' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-200'}`}>
           <Settings size={20} />
-          Settings
+          Tab Risk Analyzer
         </button>
       </nav>
 
@@ -102,7 +103,7 @@ function SidePanel() {
         <GroupingPanel tabs={tabs} selectedIds={validSelectedIds}
           clearSelection={() => setSelectedTabIds(new Set())} />
       </section> : view === 'workspaces' ? <WorkspaceView tabs={tabs} /> :
-        <SessionView tabs={tabs} tabsLoading={loading} />}
+        view === 'sessions' ? <SessionView tabs={tabs} tabsLoading={loading} /> : <RiskPanel />}
     </div>
   );
 }

@@ -306,3 +306,15 @@ Contributions from developers, students, and open-source enthusiasts are welcome
 ---
 
 **Workspace Manager — Less tab clutter. More productivity.**
+
+## Tab Risk Analyzer
+
+Open the side panel and select **Tab Risk Analyzer**. Turn on **Real-time protection** to check HTTP(S) tab URLs locally. Use **Scan All Tabs** for an on-demand report, including tabs whose URL cannot be checked. The warning overlay appears inside a matching page after it starts loading. Its buttons close the exact tab or remember **Continue to site** for that URL in the current tab session.
+
+Demo with safe, reserved test URLs: enable protection, then open `https://github.com.example.test/` or `https://githuub.com/`. The browser may show its own DNS error for these reserved or unregistered hosts, so the side panel's Scan All Tabs can be used to inspect the heuristic result. For an actual overlay demo, run a local test server and map a lookalike hostname such as `github.com.localhost` to loopback, then visit it with the extension enabled; do not visit active phishing sites. `github.com` and `docs.github.com` should report low risk.
+
+The engine uses Public Suffix List parsing (`tldts`), registered-domain impersonation checks, one-edit Levenshtein and adjacent-swap checks, targeted Unicode confusable matching, and weak HTTP/IP/host-structure signals. Scores are rule weights, **not probabilities**. A low result means no configured URL signals were found; it is not a guarantee of safety. The confusable map and protected-domain list are limited and may miss attacks or flag legitimate lookalikes.
+
+Threat intelligence has an interface and a short-lived in-memory verdict cache, but no provider is configured in this build. The disabled control in the panel reflects that status. Adding a provider requires explicit user opt-in, a backend to hold credentials, and provider-specific compliance. Google Safe Browsing documentation currently requires an API key and restricts its API to non-commercial use; its lookup API sends URLs externally. No URL leaves the extension for threat checking in this build.
+
+The only new site access is the static content script on `http://*/*` and `https://*/*`, needed to place the overlay on visited websites. Existing `tabs` and `storage` permissions support scanning and short-lived per-tab results in `chrome.storage.session`; no new named permission was added. The content script has no remote API access. `Clear results` removes saved verdicts and continue choices. Browser internal pages cannot show the overlay.
